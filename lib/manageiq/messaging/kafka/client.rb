@@ -56,14 +56,18 @@ module ManageIQ
         end
 
         def close
-          @admin&.close
-          @admin = nil
+          error = nil
 
-          @producer&.close
-          @producer = nil
+          [:@admin, :@producer, :@consumer].each do |ivar|
+            instance_variable_get(ivar)&.close
+          rescue => e
+            logger.warn("closing #{ivar} failed with error #{e.message}")
+            error ||= e
+          ensure
+            instance_variable_set(ivar, nil)
+          end
 
-          @consumer&.close
-          @consumer = nil
+          raise error if error
         end
 
         # list all topics

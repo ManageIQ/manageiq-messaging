@@ -1,10 +1,12 @@
 require "spec_helper"
 
 describe ManageIQ::Messaging::Kafka::Client do
+  let(:admin)      { double(:admin, :close => nil) }
   let(:producer)   { double(:producer, :close => nil) }
   let(:consumer)   { double(:consumer, :close => nil) }
   let(:raw_client) do
     {}.tap do |h|
+      allow(h).to receive(:admin).and_return(admin)
       allow(h).to receive(:producer).and_return(producer)
       allow(h).to receive(:consumer).and_return(consumer)
     end
@@ -81,6 +83,48 @@ describe ManageIQ::Messaging::Kafka::Client do
         :"security.protocol" => 'SASL_SSL',
         :"ssl.ca.location"   => '/path/to/cert'
       )
+    end
+  end
+
+  describe '#close' do
+    before do
+      subject.send(:admin)
+      subject.send(:producer)
+      subject.send(:consumer, false, {})
+    end
+
+    it 'closes the admin, producer and consumer' do
+      expect(admin).to receive(:close)
+      expect(producer).to receive(:close)
+      expect(consumer).to receive(:close)
+
+      subject.close
+    end
+
+    it 'closes the remaining connections when one raises, then re-raises the error' do
+      allow(admin).to receive(:close).and_raise(RuntimeError, "admin failed")
+      expect(producer).to receive(:close)
+      expect(consumer).to receive(:close)
+
+      expect { subject.close }.to raise_error(RuntimeError, "admin failed")
+    end
+
+    it 'raises the first error when multiple connections fail' do
+      allow(admin).to receive(:close).and_raise(RuntimeError, "admin failed")
+      allow(producer).to receive(:close).and_raise(RuntimeError, "producer failed")
+      expect(consumer).to receive(:close)
+
+      expect { subject.close }.to raise_error(RuntimeError, "admin failed")
+    end
+
+    it 'clears the connections even when closing raises' do
+      allow(producer).to receive(:close).and_raise(RuntimeError, "producer failed")
+
+      expect { subject.close }.to raise_error(RuntimeError, "producer failed")
+
+      expect(subject.instance_variable_get(:@admin)).to be_nil
+      expect(subject.instance_variable_get(:@producer)).to be_nil
+      expect(subject.instance_variable_get(:@consumer)).to be_nil
     end
   end
 
