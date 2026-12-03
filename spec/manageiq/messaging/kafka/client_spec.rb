@@ -1,8 +1,8 @@
 require "spec_helper"
 
 describe ManageIQ::Messaging::Kafka::Client do
-  let(:producer)   { double(:producer) }
-  let(:consumer)   { double(:consumer) }
+  let(:producer)   { double(:producer, :close => nil) }
+  let(:consumer)   { double(:consumer, :close => nil) }
   let(:raw_client) do
     {}.tap do |h|
       allow(h).to receive(:producer).and_return(producer)
@@ -14,6 +14,8 @@ describe ManageIQ::Messaging::Kafka::Client do
     allow(::Rdkafka::Config).to receive(:new).and_return(raw_client)
     described_class.new(:host => 'localhost', :port => 1234)
   end
+
+  after { subject.close }
 
   describe '#initialize' do
     it 'creates a client connects to a single host' do

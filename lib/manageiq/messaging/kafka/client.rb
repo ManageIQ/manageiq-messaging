@@ -81,6 +81,8 @@ module ManageIQ
 
           ::Rdkafka::Config.logger = logger
           @kafka_client = ::Rdkafka::Config.new(rdkafka_connection_opts(options))
+
+          at_exit { close }
         end
 
         def rdkafka_connection_opts(options)
