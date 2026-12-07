@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## [2.3.0] - 07-Dec-2026
+* Close Kafka client connections at process exit ([#142](https://github.com/ManageIQ/manageiq-messaging/pull/142))
+* Allow passing all options to RdKafka ([#135](https://github.com/ManageIQ/manageiq-messaging/pull/135))
+
 ## [2.2.0] - 19-Aug-2026
 * Support rails 8.1 ([#128](https://github.com/ManageIQ/manageiq-messaging/pull/128))
 
@@ -103,7 +107,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 * Initial release
 
-[Unreleased]: https://github.com/ManageIQ/manageiq-messaging/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/ManageIQ/manageiq-messaging/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/ManageIQ/manageiq-messaging/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/ManageIQ/manageiq-messaging/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/ManageIQ/manageiq-messaging/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/ManageIQ/manageiq-messaging/compare/v1.5.0...v2.0.0
